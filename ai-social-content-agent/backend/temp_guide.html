@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  body {
+    font-family: 'Inter', sans-serif;
+    padding: 50px;
+    background: #0f172a;
+    color: #f8fafc;
+    line-height: 1.7;
+  }
+  h1 { font-size: 2.2rem; font-weight: 800; color: #38bdf8; margin-bottom: 1.5rem; border-bottom: 3px solid #1e293b; padding-bottom: 0.75rem; }
+  h2 { font-size: 1.6rem; font-weight: 700; color: #34d399; margin-top: 2.5rem; margin-bottom: 1rem; border-bottom: 1px solid #1e293b; padding-bottom: 0.5rem; }
+  h3 { font-size: 1.3rem; font-weight: 600; color: #fbbf24; margin-top: 1.75rem; margin-bottom: 0.75rem; }
+  p { margin-bottom: 1rem; font-size: 1.05rem; color: #cbd5e1; white-space: pre-wrap; }
+  code { background: #1e293b; color: #38bdf8; padding: 0.25rem 0.5rem; border-radius: 0.375rem; font-size: 0.95rem; font-family: monospace; }
+  pre { background: #0f172a; padding: 1.25rem; border-radius: 0.75rem; overflow-x: auto; border: 1px solid #1e293b; margin: 1rem 0; }
+  pre code { background: transparent; padding: 0; color: #f1f5f9; }
+</style>
+</head>
+<body>
+<h1>AI Social Content Agent — Complete Technical Guide &amp; Architecture</h1>
+<p>Welcome to the comprehensive architecture and learning guide for the <strong>AI Social Content Agent</strong>. This document explains every technology, file, workflow step, concept, and connectivity path in the codebase from start to finish.</p>
+<p>---</p>
+<h2>1. Project Overview &amp; Tech Stack</h2>
+<p>This application is an intelligent, multi-agent AI system that transforms a user's rough idea into platform-tailored social media posts (LinkedIn, Twitter, Facebook) complete with human-like text, structured stats, custom brand styling, and high-resolution visual cards or multi-slide PDF carousels.</p>
+<h3>Technology Stack:</h3>
+- <strong>Frontend</strong>: React (Vite), React Router DOM, TailwindCSS, Framer Motion (animations), Lucide React (icons).
+- <strong>Backend API</strong>: Python 3.10+, FastAPI, Uvicorn, Pydantic.
+- <strong>AI &amp; Orchestration</strong>: LangChain, LangGraph state management, LLM Client (Mistral/OpenAI/Gemini).
+- <strong>Headless Browser Rendering</strong>: Playwright (Python async API) isolated in a dedicated subprocess.
+- <strong>Templates</strong>: HTML5, Vanilla CSS (Glassmorphism design system), Tailwind CDN, Jinja-style token substitution.
+<p>---</p>
+<h2>2. End-to-End Workflow &amp; Data Flow</h2>
+<p>Below is the complete step-by-step pipeline of what happens when a user submits an idea:</p>
+<pre><code>
+[ User Input in React UI ] 
+           │
+           ▼
+[ POST /api/posts/generate ] ──► [ Text Agent (LLM) ] 
+                                          │
+                                          ├─► Generates Human Story Text
+                                          └─► Extracts Topic Headings &amp; Stats
+                                          │
+                                          ▼
+[ Review Text Screen ] ◄─────── [ Save to PostState ]
+           │
+  (Approve Text)
+           │
+           ▼
+[ POST /api/posts/mock_post_123/review-text ] ──► [ Design Agent (LLM) ]
+                                                          │
+                                                          ├─► Generates Layout Config
+                                                          └─► Compiles HTML Templates
+                                                          │
+                                                          ▼
+[ PNG / PDF File ] ◄─────── [ Playwright Worker Subprocess ]
+           │
+           ▼
+[ Review Design Screen (React UI) ]
+           │
+     (Click Publish)
+           │
+           ▼
+[ Publishing Agent ] ──► [ Social Media APIs (LinkedIn, Twitter, Facebook) ]
+</code></pre>
+<p>---</p>
+<h2>3. Detailed File Connectivity &amp; Roles</h2>
+<h3>📱 Frontend Layer (<code>frontend/src/</code>)</h3>
+- <strong><code>App.jsx</code></strong>: 
+  - <strong>Role</strong>: The core single-page application component.
+  - <strong>Key Routes</strong>:
+    - <code>/generate</code> (<code>GeneratePost</code>): Input text area, platform checkboxes, LinkedIn format radio options (Single Image vs PDF Carousel), material attachments.
+    - <code>/review-text</code> (<code>ReviewText</code>): Displays AI-generated story text per platform. Allows requesting revisions or approving.
+    - <code>/review-design</code> (<code>ReviewDesign</code>): Displays rendered PNG designs or embeds interactive PDF carousel viewers (<code>&lt;iframe&gt;</code>).
+    - <code>/settings</code> (<code>SettingsPage</code>): Manage company name, logo upload, tone of voice, and primary/secondary/accent colors.
+<p>---</p>
+<h3>⚙️ Backend Core &amp; Routing (<code>backend/app/</code>)</h3>
+- <strong><code>main.py</code></strong>:
+  - <strong>Role</strong>: FastAPI app entry point.
+  - <strong>Responsibilities</strong>: Configures CORS middleware, mounts <code>/static</code> directory for rendered image/PDF assets, registers API routers (<code>/api/posts</code>, <code>/api/settings</code>).
+<p>- <strong><code>api/routes/posts.py</code></strong>:
+  - <strong>Role</strong>: Main post generation API endpoints.
+  - <strong>Endpoints</strong>:
+    - <code>POST /api/posts/generate</code>: Triggers <code>text_agent.py</code> to create initial post copy and template data.
+    - <code>POST /api/posts/{id}/review-text</code>: Re-runs <code>text_agent.py</code> if feedback is provided, or triggers <code>design_agent.py</code> upon approval.
+    - <code>POST /api/posts/{id}/publish</code>: Triggers <code>publishing_agent.py</code>.</p>
+<p>- <strong><code>api/routes/settings.py</code></strong>:
+  - <strong>Role</strong>: Brand kit management and logo upload handler.</p>
+<p>---</p>
+<h3>🧠 LangGraph State &amp; AI Agents (<code>backend/app/</code>)</h3>
+- <strong><code>graph/state.py</code></strong>:
+  - <strong>Role</strong>: Defines <code>PostState</code> (TypedDict) passed between agents:
+    <pre><code>python
+    class PostState(TypedDict):
+        user_idea: str
+        target_platforms: List[str]
+        linkedin_format: str
+        generated_text: Dict[str, str]      # { 'linkedin': '...' }
+        template_data: Dict[str, dict]      # { 'linkedin': { 'heading_text': '...', 'card_1_title': '...' } }
+        generated_designs: Dict[str, str]   # { 'linkedin': 'http://127.0.0.1:8000/static/designs/...' }
+        published_links: Dict[str, str]
+    </code></pre>
+<p>- <strong><code>agents/text_agent.py</code></strong>:
+  - <strong>Role</strong>: Story writer and structured feature extractor.
+  - <strong>How it works</strong>: Invokes the LLM with a strict JSON schema prompt. Returns raw conversational story text for the post AND extracts dynamic template fields (<code>heading_text</code>, <code>brand_tagline</code>, <code>status_label</code>, stats cards).</p>
+<p>- <strong><code>agents/design_agent.py</code></strong>:
+  - <strong>Role</strong>: Visual design orchestrator.
+  - <strong>How it works</strong>: 
+    1. Prompts LLM for layout preferences (<code>layout_class</code>, <code>text_alignment</code>, <code>heading_class</code>).
+    2. Loads platform-specific HTML layout template (<code>linkedin.html</code>, <code>facebook.html</code>, <code>twitter.html</code>, <code>premium_template.html</code>).
+    3. Replaces Jinja-style placeholders (<code>{{heading_text}}</code>, <code>{{body_text}}</code>, <code>{{primary_color}}</code>, etc.) with <code>template_data</code> + brand kit variables.
+    4. For <strong>PDF Carousels</strong>: Splits story text into multi-page slides, extracts inner body content, wraps pages with <code>break-after: page</code>, and sends to <code>render_html_to_pdf</code>.
+    5. For <strong>Single Images</strong>: Sends rendered HTML string to <code>render_html_to_image</code>.</p>
+<p>- <strong><code>agents/publishing_agent.py</code></strong>:
+  - <strong>Role</strong>: Publishes posts via platform REST APIs or returns simulated post links.</p>
+<p>---</p>
+<h3>🎨 Rendering Engine &amp; Subprocess (<code>backend/app/services/</code>)</h3>
+- <strong><code>services/renderer.py</code></strong>:
+  - <strong>Role</strong>: Subprocess manager.
+  - <strong>Why Subprocess?</strong>: Running Playwright directly inside Uvicorn's <code>asyncio</code> event loop on Windows can cause loop collision crashes. Running <code>playwright_worker.py</code> in a separate <code>subprocess.run()</code> process isolates browser rendering cleanly.
+<p>- <strong><code>services/playwright_worker.py</code></strong>:
+  - <strong>Role</strong>: Headless browser automation worker.
+  - <strong>How it works</strong>: Receives temporary HTML file path, output path, width, height. Launches Playwright Chromium, sets viewport, waits for rendering, and calls <code>page.screenshot()</code> (for PNGs) or <code>page.pdf()</code> (for carousels).</p>
+<p>---</p>
+<h3>📄 Glassmorphism Design System Templates (<code>backend/app/templates/layouts/</code>)</h3>
+- <strong><code>linkedin.html</code></strong> (1080x1080 / 1080x1350)
+- <strong><code>facebook.html</code></strong> (1080x1350)
+- <strong><code>twitter.html</code></strong> (1200x675)
+- <strong><code>premium_template.html</code></strong> (Generic Fallback)
+<p>#### 🌟 Advanced Glassmorphism CSS Decorative Architecture:
+Each template uses an advanced 100% full-bleed multi-layer CSS decorative stack:
+1. <code>.mesh</code>: Full-bleed radial color gradients (LinkedIn Blue, Facebook Blue, Twitter Monochrome, Emerald).
+2. <code>.glass-base</code>: Frosted glass blur effect (<code>backdrop-filter: blur(26px)</code>).
+3. <code>.beam</code>: Soft diagonal ambient light beams (<code>transform: rotate(20deg)</code>).
+4. <code>.orb</code>: Glowing blurred light spheres (<code>radial-gradient</code>).
+5. <code>.orbit</code>: Subtle circular orbit ring with a glowing particle dot.
+6. <code>.grid-overlay</code>: Hairline subtle grid pattern overlay.
+7. <code>.glass-panel</code>: Glass container wrapping the body story text (<code>background: rgba(255,255,255,0.035); border: 1px solid rgba(255,255,255,0.09); p-6 md:p-8</code>).</p>
+<p>---</p>
+<h2>4. Key Concepts &amp; Technical Insights</h2>
+<h3>1. Structured AI Extraction</h3>
+Rather than having two separate prompts for writing copy and generating stats, <code>text_agent.py</code> instructs the LLM to output a single structured JSON response. This ensures that post copy, topic headings, taglines, and stats cards stay 100% aligned with the core user idea.
+<h3>2. Full-Bleed Flexbox Layout</h3>
+To prevent black empty spaces around or below rendered cards, all templates enforce:
+<pre><code>css
+html, body {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+}
+</code></pre>
+The master wrapper container uses <code>&lt;div class="relative flex-1 flex flex-col w-full h-full p-10 z-10"&gt;</code>, ensuring the glass panel and decorative layers stretch edge-to-edge across any viewport resolution.
+<h3>3. Multi-Page PDF Carousel Generation</h3>
+When LinkedIn Carousel is selected:
+- Text is split into structured slides (Cover $\rightarrow$ Insight $\rightarrow$ Conclusion &amp; CTA).
+- Inner body HTML templates are extracted to avoid nested <code>&lt;!DOCTYPE html&gt;</code> document collisions.
+- Page break container divs (<code>break-after: page; page-break-after: always; width: 1080px; height: 1350px; display: flex; flex-direction: column;</code>) ensure Playwright renders each slide onto a dedicated page of the output <code>.pdf</code> file.
+- The React frontend inspects <code>.endsWith('.pdf')</code> to render an interactive <code>&lt;iframe&gt;</code> PDF carousel viewer with a direct download button.
+<p>---</p>
+<h2>5. Summary Cheat Sheet</h2>
+<p>| Task | Core File | Key Concept |
+| :--- | :--- | :--- |
+| Change React UI / Review Flow | <code>frontend/src/App.jsx</code> | React Router + Framer Motion + API Fetch |
+| Adjust API Endpoints | <code>backend/app/api/routes/posts.py</code> | FastAPI Routes + DB State |
+| Tweak Story / Heading AI Generation | <code>backend/app/agents/text_agent.py</code> | LangChain LLM + JSON Schema Prompting |
+| Adjust Design Layouts &amp; Placeholders | <code>backend/app/agents/design_agent.py</code> | Jinja-style Token Replacement + PDF Carousel Splitting |
+| Edit Card Styles &amp; Glass Effects | <code>backend/app/templates/layouts/*.html</code> | Vanilla CSS Glassmorphism + Full-bleed Flexbox |
+| Fix Image/PDF Browser Rendering | <code>backend/app/services/playwright_worker.py</code> | Playwright Async Chromium Subprocess |</p>
+<p>*Created for the AI Social Content Agent project.*</p>
+</body>
+</html>

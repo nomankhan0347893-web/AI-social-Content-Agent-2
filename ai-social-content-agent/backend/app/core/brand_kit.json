@@ -1,0 +1,32 @@
+{
+  "brand_name": "Devsil",
+  "colors": {
+    "primary": "#ffcc72",
+    "secondary": "#334155",
+    "accent": "#38bdf8"
+  },
+  "logo_path": "app/static/logo.png",
+  "tone_of_voice": "Confident but humble. Sounds like a real developer sharing progress, not a marketing team. Avoids buzzwords like 'game-changer' or 'revolutionary'. Uses short sentences. Comfortable admitting challenges faced during a build.",
+  "platform_rules": {
+    "linkedin": {
+      "max_words": 120,
+      "style": "story-driven, detailed, professional but warm"
+    },
+    "twitter": {
+      "max_words": 40,
+      "style": "punchy, single idea, no fluff"
+    },
+    "instagram": {
+      "max_words": 120,
+      "style": "casual, visual-first, light emojis okay"
+    },
+    "facebook": {
+      "max_words": 150,
+      "style": "casual, community tone"
+    },
+    "threads": {
+      "max_words": 100,
+      "style": "conversational, slightly informal"
+    }
+  }
+}

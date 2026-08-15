@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Premium Social Post</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        primary: '{{primary_color}}',
+                        secondary: '{{secondary_color}}',
+                        accent: '{{accent_color}}',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        html, body {
+            width: 100%;
+            height: 100%;
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: {{secondary_color}};
+            color: {{primary_color}};
+            --accent: {{accent_color}};
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            width: 100%;
+            height: 100%;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.04);
+            backdrop-filter: blur(26px);
+            -webkit-backdrop-filter: blur(26px);
+            border: 1px solid rgba(255, 255, 255, 0.09);
+            border-radius: 1rem;
+            position: relative;
+        }
+
+        /* ---------- decorative background system: mesh + orbs + beams ---------- */
+
+        /* base mesh gradient, full-bleed */
+        .mesh {
+            position: absolute;
+            inset: 0;
+            z-index: -30;
+            pointer-events: none;
+            background:
+                radial-gradient(32% 40% at 90% -5%, color-mix(in srgb, var(--accent) 45%, transparent) 0%, transparent 60%),
+                radial-gradient(26% 30% at 100% 60%, color-mix(in srgb, var(--accent) 25%, transparent) 0%, transparent 65%),
+                radial-gradient(30% 34% at -5% 100%, color-mix(in srgb, var(--accent) 20%, transparent) 0%, transparent 60%),
+                radial-gradient(20% 22% at 20% 0%, rgba(148,163,184,0.12) 0%, transparent 60%);
+        }
+
+        /* frosted glass base, full-bleed */
+        .glass-base {
+            position: absolute;
+            inset: 0;
+            z-index: -25;
+            background: rgba(255,255,255,0.04);
+            backdrop-filter: blur(26px);
+            -webkit-backdrop-filter: blur(26px);
+        }
+
+        /* two soft light beams */
+        .beam {
+            position: absolute;
+            z-index: -22;
+            pointer-events: none;
+            filter: blur(2px);
+        }
+        .beam--1 {
+            top: -20%; right: 8%;
+            width: 3px; height: 160%;
+            background: linear-gradient(180deg, transparent, color-mix(in srgb, var(--accent) 50%, transparent), transparent);
+            transform: rotate(20deg);
+        }
+        .beam--2 {
+            top: -20%; right: 22%;
+            width: 1.5px; height: 160%;
+            background: linear-gradient(180deg, transparent, color-mix(in srgb, var(--accent) 30%, transparent), transparent);
+            transform: rotate(20deg);
+        }
+
+        /* glowing orbs */
+        .orb {
+            position: absolute; border-radius: 50%; z-index: -20; pointer-events: none;
+        }
+        .orb--1 {
+            top: -90px; right: -60px; width: 260px; height: 260px;
+            background: radial-gradient(circle at 35% 35%, color-mix(in srgb, var(--accent) 35%, transparent), transparent 70%); filter: blur(6px);
+        }
+        .orb--2 {
+            bottom: -70px; left: 8%; width: 180px; height: 180px;
+            background: radial-gradient(circle at 35% 35%, color-mix(in srgb, var(--accent) 28%, transparent), transparent 70%); filter: blur(4px);
+        }
+
+        /* orbit ring */
+        .orbit {
+            position: absolute; top: -130px; right: -100px; width: 340px; height: 340px;
+            border-radius: 50%; border: 1px solid color-mix(in srgb, var(--accent) 25%, transparent); z-index: -19; pointer-events: none;
+        }
+        .orbit::after {
+            content: ""; position: absolute; top: 50%; left: -3px; width: 6px; height: 6px; border-radius: 50%;
+            background: {{accent_color}}; box-shadow: 0 0 10px 3px color-mix(in srgb, var(--accent) 70%, transparent); transform: translateY(-50%);
+        }
+
+        /* hairline grid */
+        .grid-overlay {
+            position: absolute; inset: 0; z-index: -18; opacity: 0.07; pointer-events: none;
+            background-image: linear-gradient(rgba(255,255,255,0.6) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.6) 1px, transparent 1px);
+            background-size: 44px 44px; mask-image: radial-gradient(circle at 15% 90%, black 0%, transparent 55%);
+        }
+
+        /* horizon line */
+        .horizon-line {
+            position: absolute; top: 0; left: 6%; right: 6%; height: 1px;
+            background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--accent) 50%, transparent), transparent); z-index: -15;
+        }
+
+        {{dynamic_styles}}
+    </style>
+</head>
+<body class="relative w-full h-full flex flex-col p-0 m-0">
+    
+    <!-- MASTER GLASS WRAPPER -->
+    <div class="relative flex-1 flex flex-col w-full h-full p-10 shadow-2xl z-10">
+        
+        <!-- Full-bleed decorative system: always covers the ENTIRE card, resizes with content -->
+        <div class="mesh"></div>
+        <div class="glass-base"></div>
+        <div class="beam beam--1"></div>
+        <div class="beam beam--2"></div>
+        <div class="orb orb--1"></div>
+        <div class="orb orb--2"></div>
+        <div class="orb orb--3"></div>
+        <div class="orbit"></div>
+        <div class="grid-overlay"></div>
+        <div class="horizon-line"></div>
+
+        <!-- Header (Top) -->
+        <header class="flex items-center gap-4 w-full {{header_alignment}} mb-12">
+            <img src="{{logo_src}}" alt="Logo" class="max-h-12 object-contain" style="display: {{logo_display}};">
+            <div>
+                <h2 class="text-xl font-bold tracking-wide text-white">{{brand_name}}</h2>
+                <p class="text-sm tracking-widest uppercase text-gray-300">{{brand_tagline}}</p>
+            </div>
+        </header>
+
+        <!-- Main Content Area (Middle - Expands) -->
+        <main class="flex-1 flex flex-col justify-center w-full {{content_alignment}} {{layout_class}}">
+            <!-- Optional Image -->
+            <div class="mb-10 w-full max-w-3xl mx-auto rounded-2xl overflow-hidden shadow-2xl border border-white/10" style="display: {{image_display}};">
+                <img src="{{uploaded_image_src}}" alt="Uploaded content" class="w-full h-auto object-cover max-h-[45vh]" />
+            </div>
+
+            <div class="space-y-8 max-w-4xl w-full mx-auto {{text_alignment}}">
+                <h1 class="{{heading_class}} font-bold leading-tight text-white">
+                    {{heading_text}}
+                </h1>
+                
+                <div class="glass-panel p-6 md:p-8">
+                    <p class="{{body_class}} text-gray-200 leading-relaxed font-light">
+                        {{body_text}}
+                    </p>
+                </div>
+            </div>
+        </main>
+
+        <!-- Footer Area (Bottom) -->
+        <footer class="mt-auto pt-12 w-full">
+            <!-- Cards Section -->
+            <div class="w-full grid grid-cols-3 gap-6" style="display: {{cards_display}};">
+                <div class="glass-panel p-6 shadow-lg border-t-4" style="border-color: {{accent_color}};">
+                    <h3 class="text-3xl font-bold mb-2" style="color: {{accent_color}};">{{card_1_title}}</h3>
+                    <p class="text-sm text-gray-300">{{card_1_desc}}</p>
+                </div>
+                <div class="glass-panel p-6 shadow-lg border-t-4" style="border-color: {{accent_color}};">
+                    <h3 class="text-3xl font-bold mb-2" style="color: {{accent_color}};">{{card_2_title}}</h3>
+                    <p class="text-sm text-gray-300">{{card_2_desc}}</p>
+                </div>
+                <div class="glass-panel p-6 shadow-lg border-t-4" style="border-color: {{accent_color}};">
+                    <h3 class="text-3xl font-bold mb-2" style="color: {{accent_color}};">{{card_3_title}}</h3>
+                    <p class="text-sm text-gray-300">{{card_3_desc}}</p>
+                </div>
+            </div>
+            
+            <!-- Call to Action Banner -->
+            <div class="mt-8 w-full p-6 rounded-2xl flex items-center justify-between shadow-2xl" style="background-color: {{accent_color}}; display: {{cta_display}};">
+                <div>
+                    <h4 class="text-2xl font-bold text-white">{{cta_title}}</h4>
+                    <p class="text-base font-medium opacity-90 text-white">{{cta_desc}}</p>
+                </div>
+                <div class="w-12 h-12 rounded-full flex items-center justify-center font-bold text-2xl shadow-lg bg-white" style="color: {{accent_color}};">
+                    →
+                </div>
+            </div>
+        </footer>
+    </div>
+</body>
+</html>

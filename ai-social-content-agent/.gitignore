@@ -1,0 +1,18 @@
+# Dependencies
+node_modules/
+__pycache__/
+*.pyc
+
+# Environment files
+backend/.env
+.env
+
+# Build outputs & temporary static files
+frontend/dist/
+backend/app/static/designs/*
+!backend/app/static/designs/.gitkeep
+
+# IDE & OS files
+.DS_Store
+.vscode/
+.idea/
