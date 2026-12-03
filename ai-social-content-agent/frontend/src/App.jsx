@@ -3,6 +3,8 @@ import { BrowserRouter as Router, Routes, Route, Link, useNavigate } from 'react
 import { motion, AnimatePresence } from 'framer-motion'
 import { Sparkles, UploadCloud, LayoutDashboard, Settings, CheckCircle, Edit3, X, Image as ImageIcon, Send, Save, Loader2, FileText, Paperclip, Briefcase, Hash, Users, BookOpen, HelpCircle, Download, ExternalLink } from 'lucide-react'
 
+const API_BASE_URL = import.meta.env.VITE_API_URL ?? (import.meta.env.DEV ? 'http://127.0.0.1:8000' : '');
+
 // Mock Data for Review
 const MOCK_TEXT_REVIEW = {
   linkedin: "Excited to share our latest milestone! Building robust systems is what we do best. #development",
@@ -102,7 +104,7 @@ const GeneratePost = () => {
           });
           const idea = document.getElementById('idea-input').value;
           
-          const res = await fetch('http://127.0.0.1:8000/api/posts/generate', {
+          const res = await fetch(`${API_BASE_URL}/api/posts/generate`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ idea, target_platforms: platforms, uploaded_content: [], linkedin_format: linkedinFormat })
@@ -181,7 +183,7 @@ const ReviewText = () => {
           <button disabled={isRegenrating} onClick={async () => {
             setIsRegenerating(true);
             try {
-              const res = await fetch('http://127.0.0.1:8000/api/posts/mock_post_123/review-text', {
+              const res = await fetch(`${API_BASE_URL}/api/posts/mock_post_123/review-text`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ feedback })
@@ -206,7 +208,7 @@ const ReviewText = () => {
         <button onClick={async () => {
           setIsRegenerating(true);
           try {
-            const res = await fetch('http://127.0.0.1:8000/api/posts/mock_post_123/review-text', {
+            const res = await fetch(`${API_BASE_URL}/api/posts/mock_post_123/review-text`, {
               method: 'POST',
               headers: { 'Content-Type': 'application/json' },
               body: JSON.stringify({ feedback: "" })
@@ -308,7 +310,7 @@ const ReviewDesign = () => {
         <button disabled={isPublishing} onClick={async () => {
           setIsPublishing(true);
           try {
-            const res = await fetch('http://127.0.0.1:8000/api/posts/mock_post_123/publish', { method: 'POST' });
+            const res = await fetch(`${API_BASE_URL}/api/posts/mock_post_123/publish`, { method: 'POST' });
             const data = await res.json();
             setPublishResult(data.published_links);
           } catch(e) {
@@ -490,8 +492,8 @@ const SettingsPage = () => {
 
   useEffect(() => {
     Promise.all([
-      fetch('http://127.0.0.1:8000/api/settings/brand').then(res => res.json()),
-      fetch('http://127.0.0.1:8000/api/settings/keys').then(res => res.json())
+      fetch(`${API_BASE_URL}/api/settings/brand`).then(res => res.json()),
+      fetch(`${API_BASE_URL}/api/settings/keys`).then(res => res.json())
     ]).then(([brandData, keysData]) => {
       setBrandKit(brandData);
       if (keysData) setApiKeys(keysData);
@@ -505,7 +507,7 @@ const SettingsPage = () => {
   const handleSaveBrand = async () => {
     setSaving(true);
     try {
-      await fetch('http://127.0.0.1:8000/api/settings/brand', {
+      await fetch(`${API_BASE_URL}/api/settings/brand`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(brandKit)
@@ -521,7 +523,7 @@ const SettingsPage = () => {
   const handleSaveKeys = async () => {
     setSaving(true);
     try {
-      await fetch('http://127.0.0.1:8000/api/settings/keys', {
+      await fetch(`${API_BASE_URL}/api/settings/keys`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(apiKeys)
@@ -592,7 +594,7 @@ const SettingsPage = () => {
                 if (e.target.files && e.target.files[0]) {
                   const formData = new FormData();
                   formData.append("file", e.target.files[0]);
-                  const res = await fetch('http://127.0.0.1:8000/api/settings/brand/logo', {
+                  const res = await fetch(`${API_BASE_URL}/api/settings/brand/logo`, {
                     method: 'POST',
                     body: formData
                   });
