@@ -21,6 +21,7 @@ class BrandKitUpdate(BaseModel):
 
 class APIKeysUpdate(BaseModel):
     mistral_api_key: str = ""
+    gemini_api_key: str = ""
     twitter_api_key: str = ""
     twitter_api_secret: str = ""
     twitter_access_token: str = ""
@@ -49,6 +50,7 @@ async def update_brand_kit(new_kit: BrandKitUpdate):
 async def get_api_keys():
     return {
         "mistral_api_key": settings.mistral_api_key,
+        "gemini_api_key": settings.gemini_api_key,
         "twitter_api_key": settings.twitter_api_key,
         "twitter_api_secret": settings.twitter_api_secret,
         "twitter_access_token": settings.twitter_access_token,
@@ -63,6 +65,8 @@ async def get_api_keys():
 async def update_api_keys(keys: APIKeysUpdate):
     try:
         settings.mistral_api_key = keys.mistral_api_key
+        if keys.gemini_api_key:
+            settings.gemini_api_key = keys.gemini_api_key
         settings.twitter_api_key = keys.twitter_api_key
         settings.twitter_api_secret = keys.twitter_api_secret
         settings.twitter_access_token = keys.twitter_access_token
@@ -74,6 +78,7 @@ async def update_api_keys(keys: APIKeysUpdate):
         
         env_path = BASE_DIR.parent.parent / ".env"
         env_content = f"""MISTRAL_API_KEY="{keys.mistral_api_key}"
+GEMINI_API_KEY="{settings.gemini_api_key}"
 TWITTER_API_KEY="{keys.twitter_api_key}"
 TWITTER_API_SECRET="{keys.twitter_api_secret}"
 TWITTER_ACCESS_TOKEN="{keys.twitter_access_token}"

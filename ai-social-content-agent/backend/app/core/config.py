@@ -5,6 +5,7 @@ from pydantic_settings import BaseSettings
 
 class Settings(BaseSettings):
     mistral_api_key: str = ""
+    gemini_api_key: str = ""
     twitter_api_key: str = ""
     twitter_api_secret: str = ""
     twitter_access_token: str = ""
