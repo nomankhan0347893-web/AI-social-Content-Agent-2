@@ -8,7 +8,11 @@ from pathlib import Path
 app = FastAPI(title="Devsil AI Social Agent")
 
 STATIC_DIR = Path(__file__).resolve().parent / "static"
-os.makedirs(STATIC_DIR, exist_ok=True)
+try:
+    os.makedirs(STATIC_DIR, exist_ok=True)
+except OSError:
+    STATIC_DIR = Path("/tmp/static")
+    os.makedirs(STATIC_DIR, exist_ok=True)
 
 app.add_middleware(
     CORSMiddleware,

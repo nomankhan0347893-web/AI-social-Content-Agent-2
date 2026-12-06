@@ -15,5 +15,6 @@ python-multipart
 tweepy
 
 langchain-mistralai
+langchain-google-genai
 gunicorn
 pillow

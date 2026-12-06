@@ -6,7 +6,11 @@ from pathlib import Path
 
 STATIC_DIR = Path(__file__).resolve().parent.parent / "static"
 DESIGNS_DIR = STATIC_DIR / "designs"
-os.makedirs(DESIGNS_DIR, exist_ok=True)
+try:
+    os.makedirs(DESIGNS_DIR, exist_ok=True)
+except OSError:
+    DESIGNS_DIR = Path("/tmp/static/designs")
+    os.makedirs(DESIGNS_DIR, exist_ok=True)
 
 WORKER_SCRIPT = Path(__file__).resolve().parent / "playwright_worker.py"
 

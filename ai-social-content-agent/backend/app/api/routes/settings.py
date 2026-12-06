@@ -10,7 +10,11 @@ from app.core.config import settings
 router = APIRouter()
 BASE_DIR = Path(__file__).resolve().parent.parent.parent / "core"
 STATIC_DIR = Path(__file__).resolve().parent.parent.parent / "static"
-os.makedirs(STATIC_DIR, exist_ok=True)
+try:
+    os.makedirs(STATIC_DIR, exist_ok=True)
+except OSError:
+    STATIC_DIR = Path("/tmp/static")
+    os.makedirs(STATIC_DIR, exist_ok=True)
 
 class BrandKitUpdate(BaseModel):
     brand_name: str
