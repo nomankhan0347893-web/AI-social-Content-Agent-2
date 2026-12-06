@@ -1,5 +1,5 @@
 from app.graph.state import PostState
-from app.services.renderer import render_html_to_image, render_html_to_pdf
+from app.services.renderer import render_html_to_image, render_html_to_pdf, render_fallback_png_data_url
 from app.core.config import settings
 from app.services.llm_client import get_llm
 from langchain_core.messages import HumanMessage, SystemMessage
@@ -214,7 +214,16 @@ def generate_design(state: PostState):
             filename = f"{platform}_{int(time.time())}.pdf"
             final_html = f"<!DOCTYPE html><html><head><script src='https://cdn.tailwindcss.com'></script><style>{style_content}</style></head><body style='margin:0;padding:0;background:#05070a;'>{combined_html}</body></html>"
             
-            jobs.append((platform, True, final_html, filename, width, height))
+            meta = {
+                "platform": platform,
+                "brand_name": data.get("org_name", brand_name),
+                "heading_text": data.get("heading_text", brand_name),
+                "body_text": text,
+                "primary_color": primary_color,
+                "secondary_color": secondary_color,
+                "accent_color": accent_color,
+            }
+            jobs.append((platform, True, final_html, filename, width, height, meta))
                 
         else:
             data = template_data.get(platform, {})
@@ -254,22 +263,31 @@ def generate_design(state: PostState):
                 width, height = 1080, 1350
                 
             filename = f"{platform}_{int(time.time())}.png"
-            jobs.append((platform, False, html_content, filename, width, height))
+            meta = {
+                "platform": platform,
+                "brand_name": data.get("org_name", brand_name),
+                "heading_text": data.get("heading_text", "Latest Update"),
+                "body_text": text,
+                "primary_color": primary_color,
+                "secondary_color": secondary_color,
+                "accent_color": accent_color,
+            }
+            jobs.append((platform, False, html_content, filename, width, height, meta))
 
     # Execute all rendering jobs in parallel across worker threads
     import concurrent.futures
     
     def worker_job(args):
-        plat, is_pdf, content_str, fn, w, h = args
+        plat, is_pdf, content_str, fn, w, h, meta = args
         try:
             if is_pdf:
-                out_url = render_html_to_pdf(content_str, fn, width=w, height=h)
+                out_url = render_html_to_pdf(content_str, fn, width=w, height=h, meta=meta)
             else:
-                out_url = render_html_to_image(content_str, fn, width=w, height=h)
+                out_url = render_html_to_image(content_str, fn, width=w, height=h, meta=meta)
             return plat, out_url
         except Exception as e:
             print(f"Failed to render design for {plat}: {e}")
-            return plat, f"http://127.0.0.1:8000/static/designs/{fn}"
+            return plat, render_fallback_png_data_url(width=w, height=h, meta=meta)
 
     with concurrent.futures.ThreadPoolExecutor(max_workers=2) as executor:
         results = list(executor.map(worker_job, jobs))

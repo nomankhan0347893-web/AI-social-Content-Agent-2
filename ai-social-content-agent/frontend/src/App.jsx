@@ -285,7 +285,7 @@ const ReviewDesign = () => {
                             href={imgUrl} 
                             target="_blank" 
                             rel="noreferrer" 
-                            download 
+                            download={`${platform}_design.png`} 
                             className="text-xs text-brand-primary hover:text-brand-accent transition flex items-center gap-1.5 font-medium"
                           >
                             <Download className="w-3.5 h-3.5" /> Download / Open Graphic
